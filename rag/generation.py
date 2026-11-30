@@ -17,15 +17,24 @@ def build_prompt(system_prompt=SYSTEM_PROMPT):
     ])
 
 
-def build_llm(repo_id="meta-llama/Llama-3.1-8B-Instruct", temperature=0.1, max_new_tokens=512):
-    from langchain_huggingface import ChatHuggingFace, HuggingFaceEndpoint
-    token = os.getenv("HF_API")
-    if not token:
-        raise RuntimeError("HF_API missing from .env")
-    return ChatHuggingFace(llm=HuggingFaceEndpoint(
-        huggingfacehub_api_token=token, repo_id=repo_id, temperature=temperature,
-        task="text-generation", max_new_tokens=max_new_tokens,
-    ))
+# Generation settings. eval_rag.py reads these for the LangSmith metadata.
+GEN_MODEL = "openai/gpt-oss-20b"   # Groq's replacement for the shut-down llama-3.1-8b-instant
+TEMPERATURE = 0                    # ChatGroq sends 0 as 1e-8: always pick the most likely token
+MAX_TOKENS = 1024                  # includes the model's hidden reasoning tokens
+REASONING_EFFORT = "low"           # short reasoning: faster, cheaper, fewer cut-off answers
+
+
+def build_llm(model=GEN_MODEL, temperature=TEMPERATURE, max_tokens=MAX_TOKENS,
+              reasoning_effort=REASONING_EFFORT):
+    from langchain_groq import ChatGroq
+    from langchain_core.utils import convert_to_secret_str
+    key = os.getenv("GROQ_API_KEY")
+    if not key:
+        raise RuntimeError("GROQ_API_KEY missing from .env")
+    return ChatGroq(
+        api_key=convert_to_secret_str(key), model=model, temperature=temperature,
+        max_tokens=max_tokens, reasoning_effort=reasoning_effort,
+    )
 
 
 def build_generation(llm=None, prompt=None, **stuff_options):

@@ -4,7 +4,7 @@
     python eval_rag.py --architectures baseline hybrid
     python eval_rag.py --architectures baseline hybrid reranked
 
-Requires HF_API, LANGSMITH_API_KEY and GROQ_API_KEY; JUDGE_MODEL is optional.
+Requires LANGSMITH_API_KEY and GROQ_API_KEY; JUDGE_MODEL is optional.
 """
 import argparse
 
@@ -24,6 +24,7 @@ def main(argv=None):
     from langsmith import Client
     from rag import ARCHITECTURES, prepare_resources
     from rag.architectures import ARCHITECTURE_SETTINGS
+    from rag.generation import GEN_MODEL, MAX_TOKENS, REASONING_EFFORT, TEMPERATURE
     from evaluation import create_or_get_dataset
     from evaluation.examples import EVAL_EXAMPLES, DATASET_NAME
     from evaluation.comparison import compare_architectures
@@ -39,8 +40,8 @@ def main(argv=None):
     chains = {name: ARCHITECTURES[name](resources) for name in args.architectures}
     common = {"chunk_size": 1024, "chunk_overlap": 100,
               "embedding_model": "all-MiniLM-L6-v2", "normalize_embeddings": True,
-              "model": "meta-llama/Llama-3.1-8B-Instruct", "temperature": 0.1,
-              "max_new_tokens": 512}
+              "provider": "groq", "model": GEN_MODEL, "temperature": TEMPERATURE,
+              "max_tokens": MAX_TOKENS, "reasoning_effort": REASONING_EFFORT}
     settings = {name: {**common, **ARCHITECTURE_SETTINGS.get(name, {})} for name in chains}
     results = compare_architectures(chains, dataset_name, settings=settings, client=client)
     for name, result in results.items():
