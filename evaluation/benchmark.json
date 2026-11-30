@@ -240,6 +240,118 @@
       ]
     },
     {
+      "id": "f17",
+      "type": "factual",
+      "question": "Roughly how long does it take a client to receive a small base HTML file over a non-persistent HTTP connection?",
+      "answer": "About two round-trip times plus the time the server needs to transmit the HTML file: one RTT to set up the TCP connection and one RTT for the HTTP request and response.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 113,
+          "phrase": "two rtts plus the transmission time"
+        }
+      ]
+    },
+    {
+      "id": "f18",
+      "type": "factual",
+      "question": "What are the two server placement philosophies that content distribution networks use?",
+      "answer": "Enter deep: deploy server clusters inside access ISPs all over the world to get close to users (pioneered by Akamai). Bring home: build large clusters at a smaller number of sites, typically at IXPs, which lowers maintenance and management overhead but may give higher delay and lower throughput.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 150,
+          "phrase": "enter deep"
+        }
+      ]
+    },
+    {
+      "id": "f19",
+      "type": "factual",
+      "question": "How does TCP compute its retransmission timeout interval from its RTT estimates?",
+      "answer": "TimeoutInterval = EstimatedRTT + 4 * DevRTT. The margin above EstimatedRTT is large when the SampleRTT values fluctuate a lot and small when they fluctuate little.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 228,
+          "phrase": "timeoutinterval = estimatedrtt + 4"
+        }
+      ]
+    },
+    {
+      "id": "f20",
+      "type": "factual",
+      "question": "What are the three ways a router can switch packets from its input ports to its output ports?",
+      "answer": "Switching via memory, switching via a bus, and switching via an interconnection network.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 299,
+          "phrase": "switching via an interconnection network"
+        }
+      ]
+    },
+    {
+      "id": "f21",
+      "type": "factual",
+      "question": "What does a router do with the time-to-live (TTL) field of an IPv4 datagram?",
+      "answer": "It decrements the TTL by one each time it processes the datagram and must drop the datagram if the TTL reaches 0. This keeps datagrams from circulating forever, for example in a long-lived routing loop.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 312,
+          "phrase": "time-to-live (ttl) field"
+        }
+      ]
+    },
+    {
+      "id": "f22",
+      "type": "factual",
+      "question": "In BGP, what is the difference between an eBGP connection and an iBGP connection?",
+      "answer": "Both are BGP sessions over semi-permanent TCP connections. An external BGP (eBGP) connection spans two autonomous systems; an internal BGP (iBGP) connection is between routers in the same AS.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 373,
+          "phrase": "external bgp (ebgp) connection"
+        }
+      ]
+    },
+    {
+      "id": "f23",
+      "type": "factual",
+      "question": "How many active devices can a Bluetooth piconet have, and how is it controlled?",
+      "answer": "Up to eight active devices. One device is the centralized controller and the others act as clients in a peripheral role; the controller's clock determines time in the piconet.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 560,
+          "phrase": "piconet of up to eight active devices"
+        }
+      ]
+    },
+    {
+      "id": "f24",
+      "type": "factual",
+      "question": "How does the Tor service hide which web site a user is communicating with?",
+      "answer": "Tor picks at random a chain of three proxies from a pool contributed by independent individuals and routes all traffic between client and server over that chain. If the proxies do not collude, no one knows that the user's IP address communicated with the target web site.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 644,
+          "phrase": "chain of three proxies"
+        }
+      ]
+    },
+    {
       "id": "k01",
       "type": "keyword",
       "question": "Which port does an SMTP client connect to on the receiving mail server?",
@@ -349,6 +461,230 @@
           "source": "base_docs_comnet.pdf",
           "page": 103,
           "phrase": "port number 80"
+        }
+      ]
+    },
+    {
+      "id": "k09",
+      "type": "keyword",
+      "question": "Which HTTP status code means that the requested object has been permanently moved?",
+      "answer": "301 Moved Permanently. The new URL is given in the Location: header of the response, and the client retrieves it automatically.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 117,
+          "phrase": "301 moved permanently"
+        }
+      ]
+    },
+    {
+      "id": "k10",
+      "type": "keyword",
+      "question": "What block size and key length does DES use, and which key lengths can AES use?",
+      "answer": "DES uses 64-bit blocks with a 56-bit key. AES uses 128-bit blocks and keys that are 128, 192 or 256 bits long.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 588,
+          "phrase": "56-bit key"
+        }
+      ]
+    },
+    {
+      "id": "k11",
+      "type": "keyword",
+      "question": "Up to how many parallel TCP connections do many HTTP/1.1 browsers open?",
+      "answer": "Up to six parallel TCP connections, to work around head-of-line blocking and to get more bandwidth.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 123,
+          "phrase": "up to six parallel tcp connections"
+        }
+      ]
+    },
+    {
+      "id": "k12",
+      "type": "keyword",
+      "question": "In which RFC and in which year was QUIC standardized?",
+      "answer": "QUIC was standardized in 2021 in RFC 9000.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 125,
+          "phrase": "standardized in 2021 in rfc 9000"
+        }
+      ]
+    },
+    {
+      "id": "k13",
+      "type": "keyword",
+      "question": "Which 2.4 GHz WiFi channels form the only set of three non-overlapping channels?",
+      "answer": "Channels 1, 6 and 11. In the 2.4 GHz band 802.11 defines 11 partially overlapping channels, each 20 MHz wide.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 520,
+          "phrase": "channels 1, 6, and 11"
+        }
+      ]
+    },
+    {
+      "id": "k14",
+      "type": "keyword",
+      "question": "How long is the header section of a DNS message, and how long is its identification field?",
+      "answer": "The header section is the first 12 bytes. Its first field is a 16-bit number that identifies the query and is copied into the reply.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 143,
+          "phrase": "16-bit number that identifies the query"
+        }
+      ]
+    },
+    {
+      "id": "k15",
+      "type": "keyword",
+      "question": "What value does RFC 6298 recommend for alpha when TCP updates EstimatedRTT?",
+      "answer": "Alpha = 0.125 (1/8), so EstimatedRTT = 0.875 * EstimatedRTT + 0.125 * SampleRTT.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 227,
+          "phrase": "recommended value of α is 0.125"
+        }
+      ]
+    },
+    {
+      "id": "k16",
+      "type": "keyword",
+      "question": "What is the theoretical maximum size of an IPv4 datagram?",
+      "answer": "65,535 bytes, because the datagram length field is 16 bits long. In practice datagrams are rarely larger than 1,500 bytes.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 312,
+          "phrase": "65,535"
+        }
+      ]
+    },
+    {
+      "id": "k17",
+      "type": "keyword",
+      "question": "Which values in the IPv4 protocol field indicate TCP and UDP?",
+      "answer": "A value of 6 means the data is passed to TCP; a value of 17 means it is passed to UDP.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 312,
+          "phrase": "value of 17"
+        }
+      ]
+    },
+    {
+      "id": "k18",
+      "type": "keyword",
+      "question": "Which IPv4 protocol number shows that the payload is a tunneled IPv6 datagram?",
+      "answer": "Protocol number 41 (RFC 4213).",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 330,
+          "phrase": "datagram is 41"
+        }
+      ]
+    },
+    {
+      "id": "k19",
+      "type": "keyword",
+      "question": "Which TCP port do BGP routers use to exchange routing information?",
+      "answer": "Port 179. BGP routers exchange routing information over semi-permanent TCP connections on port 179.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 373,
+          "phrase": "port 179"
+        }
+      ]
+    },
+    {
+      "id": "k20",
+      "type": "keyword",
+      "question": "Which upper-layer protocol number does IP use for OSPF messages?",
+      "answer": "89. OSPF messages are carried directly by IP with an upper-layer protocol number of 89.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 370,
+          "phrase": "protocol of 89 for ospf"
+        }
+      ]
+    },
+    {
+      "id": "k21",
+      "type": "keyword",
+      "question": "Which ICMP type and code does a router return when a traceroute probe's TTL expires, and which does the destination return?",
+      "answer": "The router sends ICMP type 11 code 0 (TTL expired). The destination returns a port unreachable message, ICMP type 3 code 3.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 393,
+          "phrase": "type 11 code 0"
+        }
+      ]
+    },
+    {
+      "id": "k22",
+      "type": "keyword",
+      "question": "What is the default TCP port number of the OpenFlow protocol?",
+      "answer": "6653.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 386,
+          "phrase": "default port number of 6653"
+        }
+      ]
+    },
+    {
+      "id": "k23",
+      "type": "keyword",
+      "question": "Which Ethernet type field value marks a frame that carries an ARP packet?",
+      "answer": "0806 hexadecimal.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 445,
+          "phrase": "0806"
+        }
+      ]
+    },
+    {
+      "id": "k24",
+      "type": "keyword",
+      "question": "How big is an 802.1Q VLAN tag and how long is its VLAN identifier?",
+      "answer": "The VLAN tag is four bytes: a 2-byte tag protocol identifier (value 81-00) and a 2-byte tag control information field holding a 12-bit VLAN identifier and a 3-bit priority field.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 457,
+          "phrase": "12-bit vlan identifier"
         }
       ]
     },
@@ -467,6 +803,231 @@
           "source": "base_docs_comnet.pdf",
           "page": 48,
           "phrase": "silent periods"
+        }
+      ]
+    },
+    {
+      "id": "p09",
+      "type": "paraphrase",
+      "question": "How can a video app keep playing smoothly when a phone user's connection speed keeps changing as they move around?",
+      "answer": "With DASH (Dynamic Adaptive Streaming over HTTP). The video is encoded in several versions with different bit rates; the client requests short chunks one at a time and picks a high-rate version when available bandwidth is high and a low-rate version when it is low.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 148,
+          "phrase": "dynamic adaptive streaming over http"
+        }
+      ]
+    },
+    {
+      "id": "p10",
+      "type": "paraphrase",
+      "question": "Why does an e-mail I send first go to my own provider's machine instead of straight to my friend's provider?",
+      "answer": "Because if the recipient's mail server is unreachable, the sender's user agent has no recourse. By first depositing the message in the sender's own mail server, that server can keep retrying (for example every 30 minutes) until the recipient's mail server is up.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 133,
+          "phrase": "two-step procedure"
+        }
+      ]
+    },
+    {
+      "id": "p11",
+      "type": "paraphrase",
+      "question": "How can a busy news site spread its visitors over several identical copies of its web server using only the name lookup system?",
+      "answer": "With DNS load distribution. The hostname maps to a set of IP addresses; the DNS server returns the whole set but rotates the order in each reply. Clients usually use the first address, so the traffic is spread among the replicated servers.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 136,
+          "phrase": "dns rotation distributes the traffic"
+        }
+      ]
+    },
+    {
+      "id": "p12",
+      "type": "paraphrase",
+      "question": "A company wants both its web site and its e-mail to work with one short name, like enterprise.com. Which piece of the naming system makes this possible?",
+      "answer": "The MX record. It lets a mail server have a simple alias: to find the mail server's canonical name a client asks for the MX record, and to find the other server's canonical name it asks for the CNAME record.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 143,
+          "phrase": "mx records allow the hostnames of mail servers to have simple aliases"
+        }
+      ]
+    },
+    {
+      "id": "p13",
+      "type": "paraphrase",
+      "question": "Someone near your laptop secretly keeps a copy of everything you send over the air. What is this called, and why is it hard to notice?",
+      "answer": "Packet sniffing. A packet sniffer is a passive receiver that records a copy of every packet that flies by; because it does not inject packets into the channel, it is difficult to detect. Cryptography is among the best defenses.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 75,
+          "phrase": "a passive receiver that records a copy"
+        }
+      ]
+    },
+    {
+      "id": "p14",
+      "type": "paraphrase",
+      "question": "How can a server survive attackers who send floods of connection-opening requests but never finish them, without keeping any memory per request?",
+      "answer": "With SYN cookies. Instead of creating a half-open connection, the server sets its initial sequence number to a hash of the SYN's IP addresses, port numbers and a secret, and stores nothing. A real client's ACK carries that number plus one, so the server can recompute the hash and only then create the connection.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 241,
+          "phrase": "syn cookies"
+        }
+      ]
+    },
+    {
+      "id": "p15",
+      "type": "paraphrase",
+      "question": "Why can an online game lag badly on a home network for a long time even when nobody else is using the network?",
+      "answer": "Because of bufferbloat: a persistent queue forms at the home router's outgoing link. The path is kept full, but the queueing delay stays constant and long.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 305,
+          "phrase": "bufferbloat"
+        }
+      ]
+    },
+    {
+      "id": "p16",
+      "type": "paraphrase",
+      "question": "How can two machines that only speak the newer version of the Internet Protocol exchange packets when only older-version routers sit between them?",
+      "answer": "With tunneling. The sending IPv6 node puts the entire IPv6 datagram into the payload of an IPv4 datagram addressed to the IPv6 node at the other end; the IPv4 routers forward it like any other datagram, and the receiving node takes the IPv6 datagram out.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 329,
+          "phrase": "tunnel",
+          "also": [330]
+        }
+      ]
+    },
+    {
+      "id": "p17",
+      "type": "paraphrase",
+      "question": "Why should making delivery reliable be the job of the two communicating computers rather than of the equipment in between?",
+      "answer": "This is the end-to-end argument: the function can be implemented completely and correctly only with the help of the application at the end points. Packets can still be lost inside the network (for example if a router crashes), so local error control on links is not enough, and reliable data transfer must be done end to end, for example by TCP.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 340,
+          "phrase": "end-to-end argument"
+        }
+      ]
+    },
+    {
+      "id": "p18",
+      "type": "paraphrase",
+      "question": "How can a program list every router on the way from my computer to a distant host, together with the delay to each one?",
+      "answer": "Traceroute sends probes with TTL 1, 2, 3 and so on. The nth router discards the probe when its TTL expires and returns an ICMP warning message with its name and IP address, and the source measures the round-trip time. The destination answers with an ICMP port unreachable message, which tells the source to stop.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 393,
+          "phrase": "traceroute is implemented with icmp messages"
+        }
+      ]
+    },
+    {
+      "id": "p19",
+      "type": "paraphrase",
+      "question": "My computer knows the network address of another machine on the same local network but not its hardware address. How does it find out?",
+      "answer": "It uses ARP. The host broadcasts an ARP query packet (to FF-FF-FF-FF-FF-FF) asking about that IP address; the machine with that IP address replies with its MAC address, and the sender stores the mapping in its ARP table.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 441,
+          "phrase": "arp query packet"
+        }
+      ]
+    },
+    {
+      "id": "p20",
+      "type": "paraphrase",
+      "question": "How can a network manager keep two departments' traffic apart when both departments are plugged into the same physical switch?",
+      "answer": "By using virtual local area networks (VLANs). In a port-based VLAN the switch ports are divided into groups; each group is a VLAN that forms its own broadcast domain, and the switch only delivers frames between ports of the same VLAN.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 455,
+          "phrase": "virtual local area networks"
+        }
+      ]
+    },
+    {
+      "id": "p21",
+      "type": "paraphrase",
+      "question": "How does a cloud data center spread incoming requests over its many machines while hiding those machines from outside clients?",
+      "answer": "With a load balancer. It forwards each request to one of the hosts running the application, balancing the load, and decides using the destination port and IP address (a layer-4 switch). It also does a NAT-like translation between the public address and the hosts' internal addresses, so clients cannot contact the hosts directly.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 465,
+          "phrase": "layer-4 switch"
+        }
+      ]
+    },
+    {
+      "id": "p22",
+      "type": "paraphrase",
+      "question": "How do wireless earbuds keep their link to a phone working when another gadget causes interference on one radio frequency?",
+      "answer": "Bluetooth uses frequency-hopping spread spectrum: it keeps hopping between frequencies, so interference at one frequency only affects a few slots, and slots with a low signal-to-noise ratio can be removed from the hopping pattern.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 560,
+          "phrase": "frequency-hopping spread spectrum"
+        }
+      ]
+    },
+    {
+      "id": "p23",
+      "type": "paraphrase",
+      "question": "Why is a letter-swapping code with an enormous number of possible pairings still easy to crack?",
+      "answer": "Because of statistical analysis of the plaintext language. In English the letters e and t are the most frequent (about 13 and 9 percent) and some letter groups such as 'the' and 'ing' appear often; knowing likely words in the message makes it even easier.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 585,
+          "phrase": "statistical analysis of the plaintext language"
+        }
+      ]
+    },
+    {
+      "id": "p24",
+      "type": "paraphrase",
+      "question": "How can a company with a head office, branch offices and travelling staff keep their traffic private without building its own physical network?",
+      "answer": "With a virtual private network (VPN). The inter-office traffic is sent over the public Internet but is encrypted (for example as IPsec datagrams) before it enters the Internet.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 622,
+          "phrase": "vpns over the existing public internet"
         }
       ]
     },
@@ -605,6 +1166,329 @@
       ]
     },
     {
+      "id": "m08",
+      "type": "multi_chunk",
+      "question": "How does HTTP/3 over QUIC remove the head-of-line blocking that HTTP/2 still suffers from?",
+      "answer": "HTTP/2 breaks messages into frames and interleaves them over one TCP connection, so small objects no longer wait behind a big one. But if a packet is lost, TCP holds back all later data until it is retransmitted, which blocks every message. QUIC runs over UDP and manages each stream independently, so a lost packet only affects its own stream.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 123,
+          "phrase": "http 2 framing"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 126,
+          "phrase": "manages each stream independently"
+        }
+      ]
+    },
+    {
+      "id": "m09",
+      "type": "multi_chunk",
+      "question": "Why can't a mail recipient use SMTP to fetch messages from their mail server, and what do they use instead?",
+      "answer": "Fetching messages is a pull operation, but SMTP is a push protocol. Web-based e-mail and smartphone apps use HTTP, and mail clients such as Microsoft Outlook use IMAP (RFC 3501); both let the user manage folders on the mail server.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 133,
+          "phrase": "smtp is a push protocol"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 134,
+          "phrase": "internet mail access protocol (imap)"
+        }
+      ]
+    },
+    {
+      "id": "m10",
+      "type": "multi_chunk",
+      "question": "When a user clicks a video served by a CDN that uses DASH, how is the content server chosen and how does the client choose the video quality?",
+      "answer": "The CDN intercepts the request with DNS: the content provider's authoritative DNS server returns a hostname in the CDN's domain, and the CDN's own DNS system returns the IP address of a CDN content server. The client then gets the manifest file and requests chunks one at a time, measuring the received bandwidth and running a rate determination algorithm to pick the version of the next chunk.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 151,
+          "phrase": "a1105.kingcdn.com"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 149,
+          "phrase": "rate determination algorithm"
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "type": "multi_chunk",
+      "question": "How do ISPs pay each other in the Internet's hierarchy, and how can they avoid some of those payments?",
+      "answer": "There is a customer-provider relationship at each level: access ISPs pay regional ISPs, regional ISPs pay tier-1 ISPs, and tier-1 ISPs pay no one. To cut costs, nearby ISPs at the same level can peer, connecting directly, usually settlement-free; IXPs are meeting points where many ISPs peer.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 52,
+          "phrase": "customer-provider relationship"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 53,
+          "phrase": "settlement-free"
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "type": "multi_chunk",
+      "question": "How does UDP demultiplexing differ from TCP demultiplexing in the way a socket is identified?",
+      "answer": "A UDP socket is identified by a two-tuple (destination IP address, destination port), so segments from different sources to the same address and port reach the same socket. A TCP socket is identified by a four-tuple (source IP, source port, destination IP, destination port), so segments from different sources go to different sockets.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 189,
+          "phrase": "two-tuple"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 190,
+          "phrase": "four-tuple"
+        }
+      ]
+    },
+    {
+      "id": "m13",
+      "type": "multi_chunk",
+      "question": "How do routers and the two TCP end hosts work together in explicit congestion notification (ECN)?",
+      "answer": "A congested router sets ECN bits in the type-of-service field of the IP datagram header. The receiving TCP then sets the ECE bit in an ACK to tell the sender, and the sender halves its congestion window and sets the CWR bit in the header of its next segment.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 261,
+          "phrase": "explicit congestion notification (ecn)"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 262,
+          "phrase": "ece (explicit congestion notification echo) bit"
+        }
+      ]
+    },
+    {
+      "id": "m14",
+      "type": "multi_chunk",
+      "question": "How does the handling of fragmentation differ between IPv4 and IPv6?",
+      "answer": "IPv4 has identifier, flags and fragmentation offset fields so a large datagram can be broken into smaller datagrams that are reassembled at the destination. IPv6 does not allow fragmentation and reassembly at intermediate routers; these can be done only by the source and the destination.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 312,
+          "phrase": "fragmentation offset"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 328,
+          "phrase": "does not allow for fragmentation and reassembly at intermediate routers"
+        }
+      ]
+    },
+    {
+      "id": "m15",
+      "type": "multi_chunk",
+      "question": "In BGP route selection, which rules are applied before hot potato routing, and what does hot potato routing choose?",
+      "answer": "BGP first keeps the routes with the highest local preference, then the route with the shortest AS-PATH. Only then does it apply hot potato routing, which picks the route with the least intra-AS cost to the NEXT-HOP router that begins the route. Any remaining tie is broken with BGP identifiers.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 376,
+          "phrase": "highest local preference values are selected"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 375,
+          "phrase": "least cost to the next-hop router"
+        }
+      ]
+    },
+    {
+      "id": "m16",
+      "type": "multi_chunk",
+      "question": "How does network management with SNMP differ from network management with NETCONF?",
+      "answer": "SNMP is mostly request-response: a managing server reads or sets MIB object values at an agent, and agents can send unsolicited trap messages about exceptional events. NETCONF focuses on configuration: the managing server sends configurations as XML documents and uses remote procedure calls over a secure, connection-oriented session such as TLS over TCP.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 397,
+          "phrase": "trap message"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 400,
+          "phrase": "remote procedure call (rpc) paradigm"
+        }
+      ]
+    },
+    {
+      "id": "m17",
+      "type": "multi_chunk",
+      "question": "What is the maximum efficiency of slotted ALOHA, and how does pure ALOHA compare?",
+      "answer": "Slotted ALOHA reaches at most 1/e, about 0.37: with many active nodes at best 37 percent of the slots do useful work. Pure ALOHA, which is unslotted and fully decentralized, reaches only 1/(2e), exactly half of slotted ALOHA.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 428,
+          "phrase": "37 percent of the slots do useful work"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 429,
+          "phrase": "exactly half that of slotted aloha"
+        }
+      ]
+    },
+    {
+      "id": "m18",
+      "type": "multi_chunk",
+      "question": "How do VLAN switches carry frames of several VLANs over one link between them, and how does traffic get from one VLAN to another?",
+      "answer": "With VLAN trunking: a trunk port belongs to all VLANs, and frames crossing the trunk carry a four-byte 802.1Q VLAN tag that identifies their VLAN. Traffic between two VLANs has to go through a router, for example a switch port connected to an external router, or a single device that contains both a VLAN switch and a router.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 457,
+          "phrase": "trunk port"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 456,
+          "phrase": "external router"
+        }
+      ]
+    },
+    {
+      "id": "m19",
+      "type": "multi_chunk",
+      "question": "What does an MPLS-capable router look at to forward a frame, and what is the main advantage of MPLS?",
+      "answer": "A label-switched router looks up the MPLS label in its forwarding table and passes the datagram to the output interface without examining the destination IP address. The real advantage is traffic engineering: an operator can send traffic for the same destination over different paths, which standard IP routing would not allow.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 459,
+          "phrase": "label-switched router"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 460,
+          "phrase": "traffic engineering"
+        }
+      ]
+    },
+    {
+      "id": "m20",
+      "type": "multi_chunk",
+      "question": "When Bob's laptop first joins the school network and he opens www.google.com, how does the laptop get an IP address, and how does it learn the gateway router's MAC address before sending its DNS query?",
+      "answer": "It broadcasts a DHCP request inside a UDP segment (destination port 67, source port 68) to the IP broadcast address 255.255.255.255, and the DHCP server in the router answers with an IP address and other information for the laptop. Then it broadcasts an ARP query for the gateway's IP address, and the gateway router replies with its MAC address.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 471,
+          "phrase": "source port 68"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 473,
+          "phrase": "arp query message"
+        }
+      ]
+    },
+    {
+      "id": "m21",
+      "type": "multi_chunk",
+      "question": "How do geostationary satellites differ from low earth orbit satellites in their position and movement?",
+      "answer": "A geostationary (GEO) satellite is roughly 35,000 km above the equator and rotates with the Earth, so it stays in the same place in the sky. LEO satellites are not geostationary: they move constantly relative to the ground at about 27,000 km/hr, so a ground station stays in a satellite's footprint for only about 10 minutes.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 563,
+          "phrase": "roughly 35,000"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 564,
+          "phrase": "travelling at 27,000"
+        }
+      ]
+    },
+    {
+      "id": "m22",
+      "type": "multi_chunk",
+      "question": "Why can't a message authentication code serve as a digital signature, and how does Bob sign a document instead?",
+      "answer": "A MAC is made with a key that the verifier must also have, so the key is not unique to Bob. Instead Bob signs the document with his private key; anyone can verify the signature with his public key, and only Bob could have created it.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 600,
+          "phrase": "macs are not going to get the job done"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 601,
+          "phrase": "bob simply uses his private key"
+        }
+      ]
+    },
+    {
+      "id": "m23",
+      "type": "multi_chunk",
+      "question": "Which IPsec protocol provides confidentiality, and what state does a router keep for each security association?",
+      "answer": "ESP provides source authentication, data integrity and confidentiality, while AH gives no confidentiality. For each SA a router keeps a 32-bit security parameter index (SPI), the origin and destination interfaces, the encryption type and key, and the integrity-check type and authentication key, all stored in its security association database (SAD).",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 623,
+          "phrase": "the esp protocol provides source authentication, data integrity, and confidentiality"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 624,
+          "phrase": "security parameter index (spi)"
+        }
+      ]
+    },
+    {
+      "id": "m24",
+      "type": "multi_chunk",
+      "question": "How does a signature-based intrusion detection system find attacks, and how does Snort keep its signatures up to date?",
+      "answer": "A signature-based IDS compares every sniffed packet with a database of attack signatures and raises an alert on a match, so it is blind to new attacks that have no signature yet. Snort's large community writes and releases a signature within a few hours of a new attack, and deployments around the world download it.",
+      "answerable": true,
+      "evidence": [
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 646,
+          "phrase": "signature-based ids maintains an extensive database"
+        },
+        {
+          "source": "base_docs_comnet.pdf",
+          "page": 647,
+          "phrase": "within a few hours of a new attack"
+        }
+      ]
+    },
+    {
       "id": "u01",
       "type": "unanswerable",
       "question": "How does the leaky bucket mechanism police the rate of a traffic flow?",
@@ -673,6 +1557,214 @@
       "absent_terms": [
         "network time protocol",
         "ntp"
+      ]
+    },
+    {
+      "id": "u07",
+      "type": "unanswerable",
+      "question": "How does Nagle's algorithm decide when TCP may send a small segment?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "nagle"
+      ]
+    },
+    {
+      "id": "u08",
+      "type": "unanswerable",
+      "question": "What is TCP's silly window syndrome and how is it avoided?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "silly window"
+      ]
+    },
+    {
+      "id": "u09",
+      "type": "unanswerable",
+      "question": "How does Manchester encoding represent a 0 and a 1 on the wire?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "manchester",
+        "line coding"
+      ]
+    },
+    {
+      "id": "u10",
+      "type": "unanswerable",
+      "question": "How do Reed-Solomon codes correct burst errors?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "reed-solomon"
+      ]
+    },
+    {
+      "id": "u11",
+      "type": "unanswerable",
+      "question": "How does IGMP let a host join a multicast group?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "igmp",
+        "internet group management protocol"
+      ]
+    },
+    {
+      "id": "u12",
+      "type": "unanswerable",
+      "question": "How does IPv6 stateless address autoconfiguration (SLAAC) let a host create its own address?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "slaac",
+        "stateless address autoconfiguration",
+        "neighbor discovery"
+      ]
+    },
+    {
+      "id": "u13",
+      "type": "unanswerable",
+      "question": "How does VRRP let two routers share a virtual IP address as a backup default gateway?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "vrrp",
+        "virtual router redundancy"
+      ]
+    },
+    {
+      "id": "u14",
+      "type": "unanswerable",
+      "question": "How does LACP bundle several Ethernet links into one logical link?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "lacp",
+        "link aggregation"
+      ]
+    },
+    {
+      "id": "u15",
+      "type": "unanswerable",
+      "question": "How much power can Power over Ethernet deliver to a device?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "power over ethernet",
+        "poe"
+      ]
+    },
+    {
+      "id": "u16",
+      "type": "unanswerable",
+      "question": "What are Ethernet jumbo frames and how large can they be?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "jumbo"
+      ]
+    },
+    {
+      "id": "u17",
+      "type": "unanswerable",
+      "question": "How does MQTT use a broker to deliver publish/subscribe messages between IoT devices?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "mqtt",
+        "broker"
+      ]
+    },
+    {
+      "id": "u18",
+      "type": "unanswerable",
+      "question": "How does WebRTC set up a peer-to-peer video call between two browsers?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "webrtc"
+      ]
+    },
+    {
+      "id": "u19",
+      "type": "unanswerable",
+      "question": "How does the OAuth 2.0 authorization code flow give an app access to a user's account?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "oauth"
+      ]
+    },
+    {
+      "id": "u20",
+      "type": "unanswerable",
+      "question": "How does a Bloom filter test whether an element is in a set?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "bloom filter"
+      ]
+    },
+    {
+      "id": "u21",
+      "type": "unanswerable",
+      "question": "How does the Chord distributed hash table find the node responsible for a key?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "distributed hash table",
+        "chord"
+      ]
+    },
+    {
+      "id": "u22",
+      "type": "unanswerable",
+      "question": "How does Bitcoin's proof-of-work secure its chain of blocks?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "bitcoin",
+        "proof-of-work"
+      ]
+    },
+    {
+      "id": "u23",
+      "type": "unanswerable",
+      "question": "How does WireGuard set up an encrypted tunnel between two peers?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "wireguard"
+      ]
+    },
+    {
+      "id": "u24",
+      "type": "unanswerable",
+      "question": "How does Kubernetes give each pod its own IP address?",
+      "answer": "The document does not contain this information. A correct response says that it does not know.",
+      "answerable": false,
+      "evidence": [],
+      "absent_terms": [
+        "kubernetes"
       ]
     }
   ]
