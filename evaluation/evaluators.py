@@ -172,7 +172,8 @@ Reason: <one sentence>
 # ---------------------------------------------------------------------------
 # Metric 3 — Groundedness
 # "Are the answer's claims supported by the retrieved context?"
-# No ground truth needed.
+# No ground truth needed. Skips unanswerable questions: "I don't know" makes
+# no claims, so the judge would score it at random.
 # ---------------------------------------------------------------------------
 
 groundedness_evaluator = _make_evaluator("groundedness", """\
@@ -192,7 +193,7 @@ Scoring scale:
 Output exactly:
 Score: <0|1|2|3>
 Reason: <one sentence>
-""")
+""", skip_unanswerable=True)
 
 
 # ---------------------------------------------------------------------------
