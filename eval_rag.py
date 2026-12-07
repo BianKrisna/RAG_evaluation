@@ -33,7 +33,14 @@ def main(argv=None):
     parser.add_argument("--architectures", nargs="+", choices=ARCHITECTURES, default=["baseline", "hybrid"])
     parser.add_argument("--dataset", default=DATASET_NAME,
                         help="base dataset name; a fingerprint of the examples is appended")
+    parser.add_argument("--limit", type=int, metavar="N",
+                        help="only the first N questions of each type (fewer LLM calls)")
     args = parser.parse_args(argv)
+    if args.limit is not None and args.limit < 1:
+        parser.error("--limit must be 1 or more")
+    example_ids = first_per_type(EVAL_EXAMPLES, args.limit) if args.limit else None
+    if example_ids:
+        print(f"[eval] --limit {args.limit}: {len(example_ids)} questions per architecture")
     client = Client()
     dataset_name = create_or_get_dataset(args.dataset, EVAL_EXAMPLES, client=client)
     resources = prepare_resources()
@@ -43,11 +50,26 @@ def main(argv=None):
               "provider": "groq", "model": GEN_MODEL, "temperature": TEMPERATURE,
               "max_tokens": MAX_TOKENS, "reasoning_effort": REASONING_EFFORT}
     settings = {name: {**common, **ARCHITECTURE_SETTINGS.get(name, {})} for name in chains}
-    results = compare_architectures(chains, dataset_name, settings=settings, client=client)
+    results = compare_architectures(chains, dataset_name, settings=settings, client=client,
+                                    example_ids=example_ids)
     for name, result in results.items():
         experiment = client.read_project(project_name=result.experiment_name)
         print(f"{name}: {experiment.url}")
         print_failures(name, result)
+
+
+def first_per_type(examples, n):
+    """Ids of the first n examples of each type, in benchmark.json order.
+
+    Always the same questions for the same n, so limited runs stay comparable.
+    """
+    from collections import Counter
+    taken, ids = Counter(), set()
+    for ex in examples:
+        if taken[ex["type"]] < n:
+            taken[ex["type"]] += 1
+            ids.add(ex["id"])
+    return ids
 
 
 def print_failures(name, result):
