@@ -5,8 +5,10 @@
     python eval_rag.py --architectures baseline hybrid reranked
 
 Requires LANGSMITH_API_KEY and GROQ_API_KEY; JUDGE_MODEL is optional.
+Every run also saves its scores and answers to results/<date>_<time>.json.
 """
 import argparse
+from datetime import datetime
 
 
 def configure_environment():
@@ -52,10 +54,60 @@ def main(argv=None):
     settings = {name: {**common, **ARCHITECTURE_SETTINGS.get(name, {})} for name in chains}
     results = compare_architectures(chains, dataset_name, settings=settings, client=client,
                                     example_ids=example_ids)
+    report = {"date": datetime.now().isoformat(timespec="seconds"), "dataset": dataset_name,
+              "limit": args.limit, "architectures": {}}
     for name, result in results.items():
         experiment = client.read_project(project_name=result.experiment_name)
         print(f"{name}: {experiment.url}")
         print_failures(name, result)
+        report["architectures"][name] = {
+            "experiment": result.experiment_name, "url": experiment.url,
+            "settings": settings[name], **experiment_report(result),
+        }
+    path = save_report(report)
+    print(f"\nSaved results to {path}")
+
+
+def experiment_report(result):
+    """One experiment as plain data: the average of each metric, then every question.
+
+    Averages leave out scores of None (crash, judge failure, NOT_APPLICABLE),
+    the same way LangSmith does, so the numbers match the LangSmith page.
+    """
+    from collections import defaultdict
+    scores, questions = defaultdict(list), []
+    for row in result:
+        run, example = row["run"], row["example"]
+        outputs = run.outputs or {}
+        metrics = {}
+        for res in row["evaluation_results"]["results"]:
+            metrics[res.key] = {"score": res.score, "comment": res.comment}
+            if res.score is not None:
+                scores[res.key].append(res.score)
+        questions.append({
+            "id": (example.metadata or {}).get("example_id"),
+            "type": (example.metadata or {}).get("type"),
+            "question": example.inputs.get("question"),
+            "reference": (example.outputs or {}).get("answer"),
+            "answer": outputs.get("answer"),
+            "pages": outputs.get("pages", []),
+            "error": run.error,
+            "metrics": metrics,
+        })
+    averages = {key: {"mean": round(sum(v) / len(v), 4), "n": len(v)}
+                for key, v in sorted(scores.items())}
+    return {"averages": averages, "questions": questions}
+
+
+def save_report(report, folder="results"):
+    """Write the report to results/<date>_<time>.json and return the path.
+    A new run never overwrites an old file."""
+    import json
+    from pathlib import Path
+    path = Path(folder) / f"{datetime.now():%Y-%m-%d_%H%M%S}.json"
+    path.parent.mkdir(exist_ok=True)
+    path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    return path
 
 
 def first_per_type(examples, n):
