@@ -9,8 +9,9 @@ Scoring: 0-3 scale (normalized to 0.0-1.0 for LangSmith)
     2 = mostly correct / relevant with minor issues
     3 = fully correct / highly relevant / well-grounded
 
-Judge LLM: Groq model from the JUDGE_MODEL env var (default below in _judge).
-Uses GROQ_API_KEY.
+Judge LLM: set by LLM_PROVIDER (see rag/generation.py).
+    groq   (default): JUDGE_MODEL env var or JUDGE_MODEL below; uses GROQ_API_KEY.
+    ollama (local):   OLLAMA_JUDGE_MODEL env var or OLLAMA_JUDGE_MODEL below.
 
 Failures: if the judge call errors or no "Score: N" can be parsed, the score is
 None (not 0), so LangSmith leaves that row out of the average instead of
@@ -41,12 +42,32 @@ from langchain_core.output_parsers import StrOutputParser
 # Judge LLM — one instance per process, created on first call
 # ---------------------------------------------------------------------------
 
+JUDGE_MODEL = "qwen/qwen3.8-27b"   # Groq; override with the JUDGE_MODEL env var
+OLLAMA_JUDGE_MODEL = "qwen3:8b"     # local; override with the OLLAMA_JUDGE_MODEL env var
+
+
+def judge_model_name(provider=None):
+    """The judge model for this provider (see LLM_PROVIDER in rag/generation.py)."""
+    from rag.generation import llm_provider
+    if (provider or llm_provider()) == "ollama":
+        return os.getenv("OLLAMA_JUDGE_MODEL", OLLAMA_JUDGE_MODEL)
+    return os.getenv("JUDGE_MODEL", JUDGE_MODEL)
+
+
 @lru_cache(maxsize=1)
 def _judge():
+    from rag.generation import OLLAMA_NUM_CTX, llm_provider
+    provider = llm_provider()
+    model = judge_model_name(provider)
+    if provider == "ollama":
+        from langchain_ollama import ChatOllama
+        return ChatOllama(
+            model=model, temperature=0, seed=0, num_predict=1024, num_ctx=OLLAMA_NUM_CTX,
+            reasoning=False,   # no thinking: a 0-3 grade doesn't need it, and it is much faster locally
+        )
     groq_key = os.getenv("GROQ_API_KEY")
     if not groq_key:
         raise RuntimeError("GROQ_API_KEY missing from .env — get one free at console.groq.com")
-    model = os.getenv("JUDGE_MODEL", "qwen/qwen3.8-27b")
     return ChatGroq(
         api_key=convert_to_secret_str(groq_key),
         model=model,
