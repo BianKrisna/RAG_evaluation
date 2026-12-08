@@ -7,7 +7,8 @@
 Requires LANGSMITH_API_KEY, plus GROQ_API_KEY unless the LLMs run locally:
     LLM_PROVIDER=ollama python eval_rag.py --limit 8    # needs Ollama running
 JUDGE_MODEL, OLLAMA_GEN_MODEL and OLLAMA_JUDGE_MODEL are optional.
-Every run also saves its scores and answers to results/<date>_<time>.json.
+Every run also saves its scores and answers to results/<date>_<time>.json,
+and a short table comparing the architectures to results/<date>_<time>_comparison.md.
 """
 import argparse
 import hashlib
@@ -79,7 +80,9 @@ def main(argv=None):
             "settings": settings[name], **experiment_report(result),
         }
     path = save_report(report)
+    summary = save_comparison(report, path)
     print(f"\nSaved results to {path}")
+    print(f"Saved comparison to {summary}")
 
 
 def experiment_report(result):
@@ -122,6 +125,85 @@ def save_report(report, folder="results"):
     path.parent.mkdir(exist_ok=True)
     path.write_text(json.dumps(report, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     return path
+
+
+def save_comparison(report, json_path):
+    """Write the short comparison next to the JSON: <same name>_comparison.md."""
+    from pathlib import Path
+    path = Path(json_path).with_name(Path(json_path).stem + "_comparison.md")
+    path.write_text(comparison_markdown(report), encoding="utf-8")
+    return path
+
+
+def comparison_markdown(report):
+    """Only the comparison of the architectures, as Markdown tables:
+    the overall averages, then each metric split by question type."""
+    from evaluation.examples import EXAMPLE_TYPES
+    archs = report["architectures"]
+    metrics = sorted({key for a in archs.values() for key in a["averages"]})
+    first = next(iter(archs.values()), {}).get("settings", {})
+    n_questions = max((len(a["questions"]) for a in archs.values()), default=0)
+    limit = f" (`--limit {report['limit']}`)" if report.get("limit") else ""
+
+    lines = [
+        f"# RAG comparison, {report['date'].replace('T', ' ')}", "",
+        f"- Dataset: `{report['dataset']}`, {n_questions} questions per architecture{limit}",
+        f"- LLMs on {first.get('provider')}: answers `{first.get('model')}`, "
+        f"judge `{first.get('judge_model')}`, prompt `{first.get('system_prompt', 'old')}`",
+        "- Scores are means from 0 to 1. The best in each column is **bold**.", "",
+        "## Overall", "",
+    ]
+    overall = {name: {m: a["averages"].get(m, {}).get("mean") for m in metrics}
+               for name, a in archs.items()}
+    problems = {}
+    for name, a in archs.items():
+        crashed = sum(1 for q in a["questions"] if q["error"])
+        judge_failed = sum(1 for q in a["questions"] for m in q["metrics"].values()
+                           if m["score"] is None and (m["comment"] or "").startswith("JUDGE"))
+        problems[name] = [crashed, judge_failed]
+    lines += _markdown_table(overall, metrics, extra_header=["crashed", "judge failures"],
+                             extra=problems)
+    if any(sum(p) for p in problems.values()):
+        lines += ["", "**Warning:** some runs crashed or were not judged. "
+                      "Do not compare these averages."]
+
+    lines += ["", "## By question type", "",
+              "Each cell is the mean over that type's questions only (few questions, so "
+              "small differences are noise). `-` means the metric does not apply.", ""]
+    for metric in metrics:
+        by_type = {}
+        for name, a in archs.items():
+            scores = {}
+            for q in a["questions"]:
+                score = q["metrics"].get(metric, {}).get("score")
+                if score is not None:
+                    scores.setdefault(q["type"], []).append(score)
+            by_type[name] = {t: sum(v) / len(v) for t, v in scores.items()}
+        types = [t for t in EXAMPLE_TYPES if any(t in row for row in by_type.values())]
+        lines += [f"### {metric}", ""] + _markdown_table(by_type, types) + [""]
+    return "\n".join(lines).rstrip() + "\n"
+
+
+def _markdown_table(rows, columns, extra_header=(), extra=None):
+    """rows: {architecture: {column: number or None}} -> Markdown table lines.
+    The best value of each column is bold (all of them if there is a tie)."""
+    best = {c: max((round(r[c], 3) for r in rows.values() if r.get(c) is not None), default=None)
+            for c in columns}
+    header = ["architecture", *columns, *extra_header]
+    lines = ["| " + " | ".join(header) + " |", "|" + "---|" * len(header)]
+    for name, row in rows.items():
+        cells = []
+        for c in columns:
+            value = row.get(c)
+            if value is None:
+                cells.append("-")
+            elif round(value, 3) == best[c] and len(rows) > 1:
+                cells.append(f"**{value:.3f}**")
+            else:
+                cells.append(f"{value:.3f}")
+        cells += [str(x) for x in (extra or {}).get(name, [])]
+        lines.append("| " + " | ".join([name, *cells]) + " |")
+    return lines
 
 
 def first_per_type(examples, n):
