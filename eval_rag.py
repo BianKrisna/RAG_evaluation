@@ -4,10 +4,13 @@
     python eval_rag.py --architectures baseline hybrid
     python eval_rag.py --architectures baseline hybrid reranked
 
-Requires LANGSMITH_API_KEY and GROQ_API_KEY; JUDGE_MODEL is optional.
+Requires LANGSMITH_API_KEY, plus GROQ_API_KEY unless the LLMs run locally:
+    LLM_PROVIDER=ollama python eval_rag.py --limit 8    # needs Ollama running
+JUDGE_MODEL, OLLAMA_GEN_MODEL and OLLAMA_JUDGE_MODEL are optional.
 Every run also saves its scores and answers to results/<date>_<time>.json.
 """
 import argparse
+import hashlib
 from datetime import datetime
 
 
@@ -26,8 +29,12 @@ def main(argv=None):
     from langsmith import Client
     from rag import ARCHITECTURES, prepare_resources
     from rag.architectures import ARCHITECTURE_SETTINGS
-    from rag.generation import GEN_MODEL, MAX_TOKENS, REASONING_EFFORT, TEMPERATURE
+    from rag.generation import (
+        MAX_TOKENS, REASONING_EFFORT, SYSTEM_PROMPT, TEMPERATURE, check_ollama, gen_model_name,
+        llm_provider,
+    )
     from evaluation import create_or_get_dataset
+    from evaluation.evaluators import judge_model_name
     from evaluation.examples import EVAL_EXAMPLES, DATASET_NAME
     from evaluation.comparison import compare_architectures
 
@@ -43,13 +50,20 @@ def main(argv=None):
     example_ids = first_per_type(EVAL_EXAMPLES, args.limit) if args.limit else None
     if example_ids:
         print(f"[eval] --limit {args.limit}: {len(example_ids)} questions per architecture")
+    provider, gen_model, judge_model = llm_provider(), gen_model_name(), judge_model_name()
+    if provider == "ollama":
+        check_ollama([gen_model, judge_model])   # stop now, not after 100 crashed questions
+    print(f"[eval] LLMs on {provider}: answers {gen_model}, judge {judge_model}")
     client = Client()
     dataset_name = create_or_get_dataset(args.dataset, EVAL_EXAMPLES, client=client)
     resources = prepare_resources()
     chains = {name: ARCHITECTURES[name](resources) for name in args.architectures}
     common = {"chunk_size": 1024, "chunk_overlap": 100,
               "embedding_model": "all-MiniLM-L6-v2", "normalize_embeddings": True,
-              "provider": "groq", "model": GEN_MODEL, "temperature": TEMPERATURE,
+              "provider": provider, "model": gen_model, "judge_model": judge_model,
+              "temperature": TEMPERATURE,
+              # short hash: shows which prompt a run used, so old and new results are not mixed
+              "system_prompt": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest()[:8],
               "max_tokens": MAX_TOKENS, "reasoning_effort": REASONING_EFFORT}
     settings = {name: {**common, **ARCHITECTURE_SETTINGS.get(name, {})} for name in chains}
     results = compare_architectures(chains, dataset_name, settings=settings, client=client,
