@@ -135,24 +135,20 @@ def save_comparison(report, json_path):
     return path
 
 
-def comparison_markdown(report):
-    """Only the comparison of the architectures, as Markdown tables:
-    the overall averages, then each metric split by question type."""
+def comparison_tables(report):
+    """The comparison of the architectures as plain data (no formatting).
+
+    Used by comparison_markdown() and by the web API, so both always show the same numbers.
+    Returns a dict:
+        date, dataset, limit, n_questions, settings (of the first architecture),
+        metrics:  metric names, sorted
+        overall:  {architecture: {metric: mean or None}}
+        problems: {architecture: {"crashed": n, "judge_failures": n}}
+        by_type:  {metric: {"types": [...], "rows": {architecture: {type: mean}}}}
+    """
     from evaluation.examples import EXAMPLE_TYPES
     archs = report["architectures"]
     metrics = sorted({key for a in archs.values() for key in a["averages"]})
-    first = next(iter(archs.values()), {}).get("settings", {})
-    n_questions = max((len(a["questions"]) for a in archs.values()), default=0)
-    limit = f" (`--limit {report['limit']}`)" if report.get("limit") else ""
-
-    lines = [
-        f"# RAG comparison, {report['date'].replace('T', ' ')}", "",
-        f"- Dataset: `{report['dataset']}`, {n_questions} questions per architecture{limit}",
-        f"- LLMs on {first.get('provider')}: answers `{first.get('model')}`, "
-        f"judge `{first.get('judge_model')}`, prompt `{first.get('system_prompt', 'old')}`",
-        "- Scores are means from 0 to 1. The best in each column is **bold**.", "",
-        "## Overall", "",
-    ]
     overall = {name: {m: a["averages"].get(m, {}).get("mean") for m in metrics}
                for name, a in archs.items()}
     problems = {}
@@ -160,9 +156,45 @@ def comparison_markdown(report):
         crashed = sum(1 for q in a["questions"] if q["error"])
         judge_failed = sum(1 for q in a["questions"] for m in q["metrics"].values()
                            if m["score"] is None and (m["comment"] or "").startswith("JUDGE"))
-        problems[name] = [crashed, judge_failed]
-    lines += _markdown_table(overall, metrics, extra_header=["crashed", "judge failures"],
-                             extra=problems)
+        problems[name] = {"crashed": crashed, "judge_failures": judge_failed}
+    by_type = {}
+    for metric in metrics:
+        rows = {}
+        for name, a in archs.items():
+            scores = {}
+            for q in a["questions"]:
+                score = q["metrics"].get(metric, {}).get("score")
+                if score is not None:
+                    scores.setdefault(q["type"], []).append(score)
+            rows[name] = {t: sum(v) / len(v) for t, v in scores.items()}
+        types = [t for t in EXAMPLE_TYPES if any(t in row for row in rows.values())]
+        by_type[metric] = {"types": types, "rows": rows}
+    return {
+        "date": report["date"], "dataset": report["dataset"], "limit": report.get("limit"),
+        "n_questions": max((len(a["questions"]) for a in archs.values()), default=0),
+        "settings": next(iter(archs.values()), {}).get("settings", {}),
+        "metrics": metrics, "overall": overall, "problems": problems, "by_type": by_type,
+    }
+
+
+def comparison_markdown(report):
+    """Only the comparison of the architectures, as Markdown tables:
+    the overall averages, then each metric split by question type."""
+    t = comparison_tables(report)
+    first = t["settings"]
+    limit = f" (`--limit {t['limit']}`)" if t["limit"] else ""
+
+    lines = [
+        f"# RAG comparison, {t['date'].replace('T', ' ')}", "",
+        f"- Dataset: `{t['dataset']}`, {t['n_questions']} questions per architecture{limit}",
+        f"- LLMs on {first.get('provider')}: answers `{first.get('model')}`, "
+        f"judge `{first.get('judge_model')}`, prompt `{first.get('system_prompt', 'old')}`",
+        "- Scores are means from 0 to 1. The best in each column is **bold**.", "",
+        "## Overall", "",
+    ]
+    problems = {name: [p["crashed"], p["judge_failures"]] for name, p in t["problems"].items()}
+    lines += _markdown_table(t["overall"], t["metrics"],
+                             extra_header=["crashed", "judge failures"], extra=problems)
     if any(sum(p) for p in problems.values()):
         lines += ["", "**Warning:** some runs crashed or were not judged. "
                       "Do not compare these averages."]
@@ -170,17 +202,9 @@ def comparison_markdown(report):
     lines += ["", "## By question type", "",
               "Each cell is the mean over that type's questions only (few questions, so "
               "small differences are noise). `-` means the metric does not apply.", ""]
-    for metric in metrics:
-        by_type = {}
-        for name, a in archs.items():
-            scores = {}
-            for q in a["questions"]:
-                score = q["metrics"].get(metric, {}).get("score")
-                if score is not None:
-                    scores.setdefault(q["type"], []).append(score)
-            by_type[name] = {t: sum(v) / len(v) for t, v in scores.items()}
-        types = [t for t in EXAMPLE_TYPES if any(t in row for row in by_type.values())]
-        lines += [f"### {metric}", ""] + _markdown_table(by_type, types) + [""]
+    for metric in t["metrics"]:
+        table = t["by_type"][metric]
+        lines += [f"### {metric}", ""] + _markdown_table(table["rows"], table["types"]) + [""]
     return "\n".join(lines).rstrip() + "\n"
 
 
