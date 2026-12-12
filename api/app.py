@@ -93,7 +93,6 @@ def create_app(service=None) -> FastAPI:
             raise HTTPException(404, f"no results run {run_id!r}")
         return summary
 
-    # The frontend (step 2) is served from the same server. Mounted last, so /api/* wins.
     if FRONTEND.is_dir():
         app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="frontend")
     else:
