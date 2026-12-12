@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RAG evaluation demo</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div>
+      <h1>RAG evaluation demo</h1>
+      <p class="sub">A 717-page networking textbook as knowledge base.</p>
+    </div>
+    <div id="status" class="status" aria-live="polite">Connecting…</div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="tab-ask" aria-controls="panel-ask" aria-selected="true">Ask</button>
+    <button role="tab" id="tab-compare" aria-controls="panel-compare" aria-selected="false">Compare</button>
+    <button role="tab" id="tab-results" aria-controls="panel-results" aria-selected="false">Results</button>
+  </nav>
+
+  <main>
+    <!-- Ask: one question, one architecture -->
+    <section id="panel-ask" role="tabpanel" aria-labelledby="tab-ask">
+      <form id="ask-form" class="card">
+        <label for="ask-question">Question</label>
+        <textarea id="ask-question" rows="3" maxlength="1000" required
+                  placeholder="e.g. Which port does an SMTP client connect to?"></textarea>
+        <div class="examples" id="ask-examples"></div>
+        <div class="row">
+          <label for="ask-arch">Architecture</label>
+          <select id="ask-arch"></select>
+          <span class="hint" id="ask-arch-hint"></span>
+          <button type="submit" class="primary">Ask</button>
+        </div>
+      </form>
+      <div id="ask-output"></div>
+    </section>
+
+    <!-- Compare: one question, all architectures -->
+    <section id="panel-compare" role="tabpanel" aria-labelledby="tab-compare" hidden>
+      <form id="compare-form" class="card">
+        <label for="compare-question">Question</label>
+        <textarea id="compare-question" rows="3" maxlength="1000" required
+                  placeholder="The same question goes to baseline, hybrid and reranked."></textarea>
+        <div class="examples" id="compare-examples"></div>
+        <div class="row">
+          <span class="hint">All 3 architectures answer one after another.</span>
+          <button type="submit" class="primary">Compare</button>
+        </div>
+      </form>
+      <div id="compare-output"></div>
+    </section>
+
+    <!-- Results: saved evaluation runs -->
+    <section id="panel-results" role="tabpanel" aria-labelledby="tab-results" hidden>
+      <div class="card">
+        <div class="row">
+          <label for="run-select">Evaluation run</label>
+          <select id="run-select"></select>
+        </div>
+        <p class="hint" id="run-info"></p>
+      </div>
+      <div id="results-output"></div>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
