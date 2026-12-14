@@ -41,8 +41,7 @@ coverage.xml
 .DS_Store
 ._*
 
-#test script
-tests/
-
-#results
-results/
+# Evaluation results: only the run quoted in the README is committed
+results/*
+!results/2026-12-07_193125.json
+!results/2026-12-07_193125_comparison.md
