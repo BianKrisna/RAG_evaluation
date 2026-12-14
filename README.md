@@ -8,8 +8,9 @@ Everything can run for free on a laptop with local models (Ollama), and every ru
 ## Results
 
 Full benchmark (120 questions per architecture), local models (`gpt-oss:20b` answers, `qwen3:8b` judges),
-0 crashed runs and 0 judge failures. Scores are means from 0 to 1. Source:
-`results/2026-12-07_193125_comparison.md`.
+0 crashed runs and 0 judge failures. Scores are means from 0 to 1. Source: the run of 2026-12-07,
+[comparison tables](results/2026-12-07_193125_comparison.md) and
+[every question with its answer, pages, scores and judge comments](results/2026-12-07_193125.json).
 
 ### Overall
 
@@ -52,8 +53,9 @@ Each type has 24 questions. The best value in each column is **bold**.
 - **Unanswerable questions: correctness 1.000 for all three.** The prompt makes the model answer only from
   the retrieved context, so it says "I don't know" instead of answering from its own knowledge.
 
-The other per-type tables (groundedness, relevance, retrieval relevance) are in
-`results/<date>_<time>_comparison.md`, which every run writes. With 24 questions per type and a small
+The other per-type tables (groundedness, relevance, retrieval relevance) are in the
+[comparison file](results/2026-12-07_193125_comparison.md), and in the Results tab of the
+[web demo](#web-demo). With 24 questions per type and a small
 local judge, differences of a few points are noise.
 
 ## How it works
@@ -173,9 +175,33 @@ venv/bin/python eval_rag.py --architectures baseline hybrid reranked
 venv/bin/python eval_rag.py --architectures baseline hybrid reranked --limit 5
 ```
 
-Each run prints the LangSmith links and a failure report, and saves:
+Each run prints the LangSmith links and a failure report, and saves (git ignores new runs; only the 2026-12-07 run above is committed):
 - `results/<date>_<time>.json`: every question with its answer, retrieved pages, scores and judge comments
 - `results/<date>_<time>_comparison.md`: the comparison tables only
+
+## Web demo
+
+A small FastAPI server with a plain HTML/JS page (no build step):
+
+```bash
+venv/bin/uvicorn api.app:app --port 8000
+```
+
+Then open http://localhost:8000. Start-up takes a moment because it loads the PDF and builds the index.
+
+- **Ask**: one question, one architecture. Shows the answer and the 4 retrieved chunks with their page numbers.
+- **Compare**: one question, all 3 architectures side by side.
+- **Results**: the saved runs from `results/` as tables, starting with the 2026-12-07 run; each new
+  `eval_rag.py` run is added to the list.
+
+The API docs are at http://localhost:8000/docs. Questions asked in the demo are traced in the
+LangSmith project `RAG_langchain-demo`, apart from the evaluation runs.
+
+Offline tests for the API (no PDF, LLM or network needed):
+
+```bash
+venv/bin/python -m pytest tests/test_api.py
+```
 
 ## Project structure
 
@@ -193,9 +219,15 @@ evaluation/
   runner.py           LangSmith evaluate() wrapper with retries for temporary errors
   comparison.py       answer phase, then judge phase, for all architectures
 eval_rag.py           command line: run, report failures, save results
+api/
+  service.py          builds the chains once; ask, compare, saved runs
+  app.py              FastAPI routes, serves the frontend
+frontend/             index.html, style.css, app.js (the web demo)
 tests/
-  check_temperature.py  checks that answers are repeatable
+  test_api.py           offline tests for the API
+  check_temperature.py  live check: are answers repeatable at temperature 0? (calls the LLM)
 src/                  the source PDF
+results/              saved runs (only the 2026-12-07 run is committed)
 ```
 
 ## Limitations
