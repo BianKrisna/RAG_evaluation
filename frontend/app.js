@@ -41,6 +41,10 @@ const label = (name) => name.replaceAll("_", " ");
 // PyMuPDF counts pages from 0; people count from 1.
 const pageLabel = (chunk) => `page ${chunk.page + 1}`;
 
+function withBold(text) {
+  return text.split(/\*\*(.+?)\*\*/g).map((part, i) => (i % 2 === 1 ? el("b", {}, part) : part));
+}
+
 function notice(kind, text) {
   return el("div", { className: `notice ${kind}`, role: kind === "error" ? "alert" : "status" }, text);
 }
@@ -94,7 +98,7 @@ function answerCard(result, { title = null } = {}) {
     el("div", { className: "meta" },
       `${result.architecture} · ${result.seconds} s · ${result.chunks.length} chunks retrieved`),
     result.error && notice("error", `The LLM failed, so there is no answer. Retrieved chunks are still shown. (${result.error})`),
-    result.answer && el("p", { className: "answer" }, result.answer),
+    result.answer && el("p", { className: "answer" }, withBold(result.answer)),
     el("h3", {}, "Retrieved chunks"),
     chunkList(result.chunks));
 }
